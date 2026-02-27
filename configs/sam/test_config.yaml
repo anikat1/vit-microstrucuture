@@ -1,0 +1,61 @@
+seed_everything: 42
+
+# ---------------------------- TRAINER -------------------------------------------
+trainer:
+  checkpoint_path: "/lustre/orion/world-shared/lrn075/anikat/checkpoints/finetune-sam-unetr-dice-loss"
+  checkpoint_filename: "xct_sam_unetr"
+
+# ---------------------------- MODEL -------------------------------------------
+model:
+  net:
+    init_args:
+      tile_size: [64, 64, 64]
+      patch_size: 2
+      embed_dim: 768
+      depth: 12
+      num_heads: 12
+      mlp_ratio: 6
+      drop_path: 0.0
+      drop_rate: 0.0
+      linear_decoder: False
+      twoD: False
+      use_varemb: False
+      feature_size: 16
+      skip_connection: False
+
+      decoder_type: "sam" #sam/unetr
+      decoder_embed_dim: 576
+      decoder_depth: 8
+      decoder_num_heads: 16
+      mlp_ratio_decoder: 4
+      mask_ratio: 0.4
+
+# ---------------------------- DATA -------------------------------------------
+data:
+  dataloader: "unetr"
+  dict_root_dirs: {
+    'input': '/lustre/orion/world-shared/nro108/anikat/dataset/xct_finetune/test'  # Assuming test data path
+  }
+  dict_start_idx: {
+    'input': 0,
+  }
+  dict_end_idx: {
+    'input': 10,  # Adjust based on test data size
+  }
+  dict_buffer_sizes: {
+    'input': 100,
+  }
+  label_suffix: {
+    'input': 'label',
+  }
+  num_channels_available: {
+    'input': 1,
+  }
+  num_channels_used: {
+    'input': 1,
+  }
+  num_classes: 4
+  batch_size: 1
+  num_workers: 1
+  single_channel: True
+  pin_memory: False

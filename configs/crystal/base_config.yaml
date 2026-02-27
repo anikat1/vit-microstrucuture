@@ -1,0 +1,98 @@
+seed_everything: 42
+
+# ---------------------------- TRAINER -------------------------------------------
+trainer:
+  max_epochs: 100
+  checkpoint_path: "/lustre/orion/world-shared/lrn075/anikat/checkpoints/crystal-unetr-2hr"
+  checkpoint_filename: "crystal_unetr_tl_64_ps_2_train_overlap_200"
+  checkpoint_filename_for_loading: "crystal_unetr_tl_64_ps_2_train_overlap_200"
+  inference_path: "/lustre/orion/world-shared/lrn075/anikat/checkpoints/crystal-unetr-2hr/inference_crystal_64_2_3d_train_overlap_200"
+
+  resume_from_checkpoint: True
+  #resume_from_checkpoint: "${trainer.default_root_dir}/checkpoints/last.ckpt"
+  use_pretrained_mae_model: True
+  mae_checkpoint_path: "/lustre/orion/world-shared/lrn075/anikat/checkpoints/xct-mae/xct_3d"
+  mae_checkpoint_filename: "xct_ssl_net_ps_2_mr_0.4_it_50"
+  freeze_encoder: False
+  
+# ---------------------------- PARALLELISM -------------------------------------
+parallelism:
+  fsdp_size: 1
+  simple_ddp_size: 48
+  tensor_par_size: 1
+  seq_par_size: 1
+  cpu_offloading: False
+# ---------------------------- MODEL -------------------------------------------
+model:
+  lr: 1e-3
+  beta_1: 0.9
+  beta_2: 0.999
+  weight_decay: 0.05
+  scheduler: "CosineAnnealingLR"
+  warmup_steps: 70
+  max_steps: 700
+  warmup_start_lr: 1e-7
+  eta_min: 1e-8
+  loss_fn: "focal"
+
+  net:
+    init_args:
+      tile_size: [64, 64, 64]
+      patch_size: 2
+      embed_dim: 768
+      depth: 12
+      num_heads: 12
+      mlp_ratio: 6
+      drop_path: 0.0
+      drop_rate: 0.0
+      linear_decoder: False
+      twoD: False
+      use_varemb: False
+      feature_size: 16
+      skip_connection: False
+
+      decoder_embed_dim: 576
+      decoder_depth: 8
+      decoder_num_heads: 16
+      mlp_ratio_decoder: 4
+      mask_ratio: 0.4
+
+# ---------------------------- DATA -------------------------------------------
+data:
+  dataloader: "unetr"
+  dict_root_dirs: {
+    #'input': '/lustre/orion/world-shared/nro108/anikat/dataset/Tr8_Training'
+    'input': '/lustre/orion/world-shared/lrn075/anikat/dataset/nCT_2hr'  
+  }
+  dict_start_idx: {
+    'input': 0,
+  }
+  dict_end_idx: {
+    'input': 1,
+  }
+  dict_buffer_sizes: {
+    'input': 100,
+  }
+  label_suffix: {
+    'input': 'mask',
+  }
+  num_channels_available: {
+    'input': 1,
+  }
+  num_channels_used: {
+    'input': 1,
+  }
+  num_classes: 4
+  num_train_crops: 212
+  num_val_crops: 50
+  train_start_idx: 300
+  train_end_idx: 512
+  val_start_idx: 250
+  val_end_idx: 300
+  train_stride: 32
+  val_stride: 64
+
+  batch_size: 8
+  num_workers: 0
+  single_channel: True
+  pin_memory: True
